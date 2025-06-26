@@ -60,6 +60,23 @@ update_signature() {
     read -p "Tekan enter untuk kembali ke menu..."
 }
 
+# Fungsi untuk kirim notifikasi via Telegram
+kirim_notifikasi() {
+    TOKEN="ISI_TOKEN_TELEGRAM"
+    CHAT_ID="ISI_CHAT_ID"
+    PESAN="$1"
+    curl -s -X POST https://api.telegram.org/bot$TOKEN/sendMessage \
+        -d chat_id=$CHAT_ID -d text="$PESAN"
+}
+
+# Fungsi notifikasi otomatis IDS
+cek_ids_log() {
+    echo "[INFO] Memeriksa log Suricata untuk alert baru..."
+    if grep -q "ALERT" /var/log/suricata/fast.log; then
+        kirim_notifikasi "[ALERT] Ditemukan aktivitas mencurigakan di jaringan!"
+    fi
+}
+
 # Menu utama
 while true; do
     header
@@ -69,9 +86,10 @@ while true; do
     echo "[4] Cek Status Layanan"
     echo "[5] Lihat Log Keamanan"
     echo "[6] Update Signature IDS"
-    echo "[7] Keluar"
+    echo "[7] Cek Alert IDS & Notifikasi"
+    echo "[8] Keluar"
     echo
-    read -p "Pilih menu (1-7): " pilihan
+    read -p "Pilih menu (1-8): " pilihan
 
     case $pilihan in
         1) monitor_trafik ;;
@@ -80,7 +98,8 @@ while true; do
         4) cek_layanan ;;
         5) lihat_log ;;
         6) update_signature ;;
-        7) echo "Keluar dari program..."; exit 0 ;;
+        7) cek_ids_log ;;
+        8) echo "Keluar dari program..."; exit 0 ;;
         *) echo "Pilihan tidak valid."; sleep 1 ;;
     esac
 done
